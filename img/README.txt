@@ -1,0 +1,1 @@
+cartella con le immagini delle carte
