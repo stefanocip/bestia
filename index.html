@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La Bestia</title>
+<style>
+:root{--cw:min(62px,calc((100vw - 56px)/5.2));}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0f4a32;background:radial-gradient(circle at 50% 30%,#1b6b48,#0b3524);color:#f3ecd8;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+#app{max-width:520px;margin:0 auto;padding:10px 10px 28px;display:flex;flex-direction:column;gap:10px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0006;border-radius:12px;padding:8px 12px;font-size:14px}
+header b{font-size:16px}
+header .t{display:flex;align-items:center;gap:4px}
+button{font:inherit;border:0;border-radius:10px;padding:10px 14px;font-weight:700;background:#e8c766;color:#2b2000;cursor:pointer}
+button.sec{background:#ffffff22;color:#f3ecd8}
+button.red{background:#c0504a;color:#fff}
+button:disabled{opacity:.4}
+.dirnote{text-align:center;font-size:11px;opacity:.75;margin-bottom:-4px}
+#opps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.opp{background:#0005;border-radius:10px;padding:6px 3px;text-align:center;font-size:11px;min-height:92px;border:2px solid transparent}
+.opp.turn{border-color:#e8c766;background:#0008}
+.opp.out{opacity:.45}
+.opp .n{font-weight:700;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opp .chips{color:#e8c766;font-weight:700}
+.opp .st{min-height:14px;opacity:.9}
+.opp .tr{color:#e8c766;letter-spacing:1px;min-height:12px;font-size:10px}
+.dealer{display:inline-block;background:#e8c766;color:#2b2000;border-radius:50%;width:15px;height:15px;line-height:15px;font-size:10px}
+.minis{display:flex;justify-content:center;gap:1px;min-height:18px}
+.mini{width:9px;height:15px;border-radius:2px;background:repeating-linear-gradient(45deg,#7a1f2b 0 3px,#a52a3a 3px 6px);border:1px solid #fff5}
+#table{background:#0004;border-radius:14px;padding:10px;min-height:170px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:space-between}
+#center{display:flex;gap:10px;justify-content:space-around;align-items:flex-start;width:100%}
+#center .blk{display:flex;flex-direction:column;align-items:center;gap:4px}
+#center .lbl{opacity:.8;text-transform:uppercase;letter-spacing:.5px;font-size:10px}
+#trumpcard .card{--cw:64px;outline:3px solid #e8c766;box-shadow:0 0 14px #e8c76688}
+#trumpname{font-weight:800;font-size:15px;color:#e8c766}
+#coins{display:flex;gap:8px}
+.coin{width:50px;text-align:center;font-size:10px;line-height:1.2}
+.coin .c{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a3,#d4a017 70%);color:#4a3200;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;border:2px solid #8a6200;margin:0 auto 3px}
+.coin.taken .c{opacity:.4}
+.card .cnt{background:#000a;color:#fff;border-radius:6px;padding:2px 7px;font-size:14px}
+#trick{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:100px;align-items:flex-start}
+.tc{display:flex;flex-direction:column;align-items:center;font-size:10px;gap:2px;--cw:46px}
+#msg{text-align:center;font-size:15px;font-weight:600;min-height:40px}
+#log{font-size:12px;opacity:.7;text-align:center;min-height:48px}
+.card{width:var(--cw);height:calc(var(--cw)*1.5);border-radius:8px;background:#fdf8ec;color:#222;border:1px solid #0006;position:relative;box-shadow:0 2px 5px #0006;display:flex;align-items:center;justify-content:center;font-weight:700;user-select:none;flex:0 0 auto;overflow:hidden}
+.card .tl{position:absolute;top:3px;left:5px;font-size:calc(var(--cw)*.3);line-height:1}
+.card .br{position:absolute;bottom:3px;right:5px;font-size:calc(var(--cw)*.3);line-height:1;transform:rotate(180deg)}
+.card .sym{font-size:calc(var(--cw)*.62)}
+.card .nm{position:absolute;bottom:calc(var(--cw)*.28);width:100%;text-align:center;font-size:calc(var(--cw)*.14);opacity:.65;font-weight:600}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.card.back{background:repeating-linear-gradient(45deg,#7a1f2b 0 6px,#a52a3a 6px 12px);border:2px solid #fdf8ec}
+#me{background:#0005;border-radius:14px;padding:10px 6px 12px}
+#myinfo{display:flex;justify-content:space-between;font-size:13px;padding:0 6px 8px}
+#myinfo b{color:#e8c766}
+#hand{display:flex;gap:6px;justify-content:center;min-height:calc(var(--cw)*1.5 + 16px);align-items:flex-end}
+#hand .card{transition:transform .12s,opacity .12s}
+#hand .card.sel{transform:translateY(-14px);outline:3px solid #e8c766}
+#hand .card.legal{outline:3px solid #7be07b}
+#hand .card.dim{opacity:.4}
+#actions{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap;min-height:44px}
+details{background:#0004;border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.45}
+summary{cursor:pointer;font-weight:700}
+#result{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:10}
+#result[hidden]{display:none}
+#result .sheet{background:#173d2c;border-radius:18px 18px 0 0;width:100%;max-width:520px;padding:16px;max-height:88vh;overflow:auto}
+#result h2{margin:0 0 8px;font-size:18px}
+#result table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:12px}
+#result td,#result th{padding:5px 4px;text-align:right;border-bottom:1px solid #fff2}
+#result td:first-child,#result th:first-child{text-align:left}
+.pos{color:#7be07b}.neg{color:#ff8a80}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="t">Piatto <b id="pool">0</b></div>
+    <div class="t">Briscola <b id="trump">–</b></div>
+    <div class="t">Mazzo <b id="stock">0</b></div>
+    <button class="sec" id="newgame" style="padding:6px 10px;font-size:12px">Nuova partita</button>
+  </header>
+  <div class="dirnote">↺ senso antiorario: si parte dalla destra del cartaio</div>
+  <section id="opps"></section>
+  <section id="table">
+    <div id="center">
+      <div class="blk"><div class="lbl">Briscola</div><div id="trumpcard"></div><div id="trumpname"></div></div>
+      <div class="blk"><div class="lbl">Piatto · <span id="pool2">0</span></div><div id="coins"></div></div>
+      <div class="blk"><div class="lbl">Mazzo</div><div id="stockpile"></div></div>
+    </div>
+    <div id="trick"></div>
+    <div id="msg"></div>
+  </section>
+  <section id="me">
+    <div id="myinfo"></div>
+    <div id="hand"></div>
+    <div id="actions"></div>
+  </section>
+  <div id="log"></div>
+  <details>
+    <summary>Regole (come sono implementate)</summary>
+    <p>Mazzo da 40 carte italiane. Ordine, dalla più alta: Asso, 3, Re, Cavallo, Fante, 7, 6, 5, 4, 2.</p>
+    <p>Il cartaio (C) mette sempre 30 nel piatto (<i>la bestia</i>), più quello che è rimasto dalla mano prima. 3 carte a testa; una carta scoperta fa la <b>briscola</b>. Si gioca in senso antiorario, partendo dalla destra del cartaio: ognuno <b>bussa</b> (gioca) oppure passa. Poi chi ha bussato cambia 1 o 2 carte, oppure resta <b>servito</b>. Infine il <b>bambino</b>: chi non ha bussato può cambiare tutta la mano con 3 carte nuove ed entrare in gioco.</p>
+    <p>3 prese, una moneta ciascuna (1/3 del piatto). Si deve rispondere al seme e superare la carta più alta di quel seme, se si può (ma se in presa c'è già una briscola, basta rispondere al seme con una carta qualsiasi, anche più bassa); se non si può rispondere, si deve tagliare con la briscola (e sovrataglio se si può). Vince la briscola più alta, altrimenti la carta più alta del seme di mano. Esce per primo il primo giocatore in gioco a destra del cartaio, poi chi vince la presa. Dovere: alla prima giocata, chi è di mano con l'asso di briscola deve giocarlo; se l'asso è la briscola scoperta, il dovere passa al 3 di briscola.</p>
+    <p><b>Punteggio:</b> si parte da 0 e il saldo può andare sotto zero. Chi scende a −150 esce; la soglia resta sempre −150. La partita finisce quando restano 3 giocatori: vince chi ha il saldo più alto.</p>
+    <p>Chi gioca (bussando o da bambino) e non fa nemmeno una presa va <i>in bestia</i>: paga tutto il piatto, che resta per la mano dopo. Se resta in gioco una persona sola, si prende il piatto; se passano tutti, il piatto resta.</p>
+  </details>
+</div>
+<div id="result" hidden><div class="sheet" id="sheet"></div></div>
+
+<script>
+/* ============ CARD IMAGES ============
+   Cartella "img" accanto a questo file, 40 PNG. Nome = <valore><seme>.png
+   valore: 1=asso, 2..7, 8=fante, 9=cavallo, 0=re      es. 1c.png = asso di cuori, 0f.png = re di fiori
+   semi (carte toscane): c=cuori (coppe), q=quadri (denari), f=fiori (bastoni), p=picche (spade)
+   Facoltativo: img/back.png = dorso delle carte.
+   Se un'immagine manca, quella carta resta con la grafica provvisoria. */
+const IMG_DIR = 'img/';
+const SUIT_FILE = {coppe:'c', denari:'q', bastoni:'f', spade:'p'};
+const RANK_FILE = {A:'1','2':'2','3':'3','4':'4','5':'5','6':'6','7':'7',F:'8',C:'9',R:'0'};
+const CARD_IMAGES = {};
+let CARD_BACK = null;
+
+const N = 6, PUNTATA = 30, START = 0, HAND = 3, TRICKS = 3;
+const THRESH = [150]; // soglia di eliminazione: sempre -150 (se metti più valori, la soglia cambia a ogni uscita)
+const FINAL = 3;                 // la partita finisce quando restano 3 giocatori
+const SUITS = {
+  coppe:  {sym:'♥', color:'#c0392b', name:'Coppe'},
+  denari: {sym:'◆', color:'#d68910', name:'Denari'},
+  spade:  {sym:'♠', color:'#1b2631', name:'Spade'},
+  bastoni:{sym:'♣', color:'#1e8449', name:'Bastoni'}
+};
+const SUIT_ORDER = ['coppe','denari','spade','bastoni'];
+const RANKS = [
+  {r:'A',pow:10,lab:'A'},{r:'3',pow:9,lab:'3'},{r:'R',pow:8,lab:'Re'},{r:'C',pow:7,lab:'Cav'},
+  {r:'F',pow:6,lab:'Fan'},{r:'7',pow:5,lab:'7'},{r:'6',pow:4,lab:'6'},{r:'5',pow:3,lab:'5'},
+  {r:'4',pow:2,lab:'4'},{r:'2',pow:1,lab:'2'}
+];
+const $ = id => document.getElementById(id);
+const SPEED = 2; // più alto = più lento
+function preloadImages(){
+  const jobs=[];
+  const load=(src,ok)=>new Promise(res=>{
+    const im=new Image();
+    im.onload=()=>{ok(src);res();}; im.onerror=()=>res();
+    im.src=src;
+  });
+  for(const suit in SUIT_FILE) for(const r in RANK_FILE){
+    jobs.push(load(IMG_DIR+RANK_FILE[r]+SUIT_FILE[suit]+'.png', src=>{CARD_IMAGES[suit+'_'+r]=src;}));
+  }
+  jobs.push(load(IMG_DIR+'back.png', src=>{CARD_BACK=src;}));
+  return Promise.race([Promise.all(jobs), new Promise(res=>setTimeout(res,3000))]);
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms*SPEED));
+
+const P = ['Tu','Salvatore','Giovanna','Antonio','Maria','Peppino'].map((name,i)=>({
+  name, human:i===0, chips:START, hand:[], status:'', tricks:0, in:false, knocker:false, start:START, out:false, outAt:0, knock:false
+}));
+const G = {dealer:Math.floor(Math.random()*N), pool:0, carry:0, trump:null, stock:[], trick:[], phase:'', log:[], trumpCard:null, coinOwners:[], trickNo:0, played:[]};
+const ui = {sel:new Set(), turn:-1, legal:null, mode:'', resolve:null};
+
+/* ---------- helpers ---------- */
+function makeDeck(){
+  const d=[];
+  for(const s of SUIT_ORDER) for(const k of RANKS) d.push({id:s+'_'+k.r,suit:s,r:k.r,pow:k.pow,lab:k.lab});
+  for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]];}
+  return d;
+}
+const sortHand = h => h.sort((a,b)=>SUIT_ORDER.indexOf(a.suit)-SUIT_ORDER.indexOf(b.suit)||b.pow-a.pow);
+const val = c => c.pow + (c.suit===G.trump?20:0);
+function say(t){ $('msg').textContent=t; }
+function logl(t){ G.log.push(t); if(G.log.length>3)G.log.shift(); $('log').innerHTML=G.log.join('<br>'); }
+
+function cardHTML(c, cls='', extra=''){
+  const s=SUITS[c.suit], img=CARD_IMAGES[c.id];
+  if(img) return `<div class="card ${cls}" ${extra}><img src="${img}" alt="${c.id}" draggable="false"></div>`;
+  return `<div class="card ${cls}" ${extra} style="color:${s.color}">
+    <span class="tl">${c.lab}<br>${s.sym}</span><span class="sym">${s.sym}</span>
+    <span class="nm">${s.name}</span><span class="br">${c.lab}</span></div>`;
+}
+const backHTML = (inner='',st='') => CARD_BACK ? `<div class="card back" style="${st}"><img src="${CARD_BACK}" alt=""><span class="cnt" style="position:absolute">${inner}</span></div>` : `<div class="card back" style="${st}"><span class="cnt">${inner}</span></div>`;
+
+/* ---------- rules ---------- */
+function legal(hand, trick){
+  if(!trick.length){
+    // dovere: alla prima giocata chi è di mano con l'asso di briscola deve giocarlo;
+    // se l'asso è la briscola scoperta, il dovere passa al 3 di briscola
+    if(G.trickNo===0){
+      const dovere=G.trumpCard.r==='A'?'3':'A';
+      const d=hand.filter(c=>c.suit===G.trump&&c.r===dovere);
+      if(d.length) return d;
+    }
+    return hand;
+  }
+  const led=trick[0].card.suit;
+  const same=hand.filter(c=>c.suit===led);
+  if(same.length){
+    // se in presa c'è già una briscola (e il seme di mano non è la briscola), basta rispondere al seme: non serve superare
+    if(led!==G.trump && trick.some(t=>t.card.suit===G.trump)) return same;
+    const hi=Math.max(...trick.filter(t=>t.card.suit===led).map(t=>t.card.pow));
+    const higher=same.filter(c=>c.pow>hi);
+    return higher.length?higher:same;
+  }
+  const tr=hand.filter(c=>c.suit===G.trump);
+  if(tr.length){
+    const played=trick.filter(t=>t.card.suit===G.trump).map(t=>t.card.pow);
+    if(played.length){
+      const hi=Math.max(...played);
+      const higher=tr.filter(c=>c.pow>hi);
+      return higher.length?higher:tr;
+    }
+    return tr;
+  }
+  return hand;
+}
+function winningEntry(trick){
+  const led=trick[0].card.suit;
+  const tr=trick.filter(t=>t.card.suit===G.trump);
+  const pool=tr.length?tr:trick.filter(t=>t.card.suit===led);
+  return pool.reduce((a,b)=>b.card.pow>a.card.pow?b:a);
+}
+function beats(c,cur){
+  if(c.suit===cur.suit) return c.pow>cur.pow;
+  return c.suit===G.trump && cur.suit!==G.trump;
+}
+
+/* ---------- bots ---------- */
+function strength(h){ return h.reduce((s,c)=>s+c.pow/10+(c.suit===G.trump?1:0),0); }
+function botDecide(i){
+  const p=P[i], h=p.hand;
+  const s=strength(h);
+  const tr=h.filter(c=>c.suit===G.trump).sort((a,b)=>b.pow-a.pow);
+  const top=tr.length?tr[0].pow:0;                 // briscola più alta in mano
+  const ratio=Math.max(1,G.pool/PUNTATA);          // quanto è alta la posta rispetto al normale
+  const prior=P.filter(q=>q.knock).length;         // chi ha già bussato prima di lui
+  // più è alta la posta e più sono i concorrenti, più la mano deve essere forte
+  const thr=2.0+0.35*Math.log2(ratio)+0.15*prior;
+  let ok=(s+(Math.random()-.5)*.4)>=thr;
+  // posta alta: servono briscole alte, altrimenti passa
+  if(ratio>=4){ if(!(top>=8||tr.length>=2)) ok=false; }   // 120+: almeno Re/3/asso di briscola, o due briscole
+  // colpo di testa: ogni tanto rischia comunque (di più se è messo male)
+  let bluff=p.chips<=-75?0.2:0.1;
+  if(ratio>=4) bluff/=2;
+  if(!ok && Math.random()<bluff) ok=true;
+  return ok?'knock':'fold';
+}
+function botExchange(i){
+  const h=P[i].hand;
+  const tr=h.filter(c=>c.suit===G.trump), off=h.filter(c=>c.suit!==G.trump);
+  // con almeno una briscola: via le carte degli altri semi, anche i carichi (asso, 3...)
+  // senza briscola: tiene solo la carta migliore
+  const d=tr.length?off.sort((a,b)=>a.pow-b.pow):[...h].sort((a,b)=>a.pow-b.pow).slice(0,2);
+  return d.slice(0,2);
+}
+function botChild(i){
+  if(G.stock.length<HAND) return false;
+  if(P.filter(q=>q.knock).length>=3) return false;   // con 3 bussanti non fa mai il bambino
+  const ratio=Math.max(1,G.pool/PUNTATA);
+  let pr=strength(P[i].hand)<1.5?0.25:0.08;
+  if(ratio>=3) pr*=0.4;
+  return Math.random()<pr;
+}
+// carta già vista: giocata, in mano, o la briscola scoperta
+function seenCard(id,hand){ return G.played.some(c=>c.id===id)||hand.some(c=>c.id===id)||G.trumpCard.id===id; }
+// carta che comanda per forza: tutte le più alte del suo seme sono già viste
+// (un seme normale vale solo se non restano briscole fuori)
+function isMaster(c,hand){
+  const higher=RANKS.filter(k=>k.pow>c.pow).map(k=>c.suit+'_'+k.r);
+  if(!higher.every(id=>seenCard(id,hand))) return false;
+  if(c.suit===G.trump) return true;
+  return RANKS.every(k=>seenCard(G.trump+'_'+k.r,hand));
+}
+function botPlay(i){
+  const L=legal(P[i].hand,G.trick);
+  const low=[...L].sort((a,b)=>val(a)-val(b));
+  if(!G.trick.length){
+    // gioco aggressivo: se ha una carta che comanda per forza la tira (prima la briscola, per far cadere le altre)
+    const masters=L.filter(c=>isMaster(c,P[i].hand)).sort((a,b)=>(b.suit===G.trump)-(a.suit===G.trump)||b.pow-a.pow);
+    if(masters.length) return masters[0];
+    const nt=L.filter(c=>c.suit!==G.trump).sort((a,b)=>b.pow-a.pow);
+    return (nt.length&&nt[0].pow>=9)?nt[0]:low[0];
+  }
+  const cur=winningEntry(G.trick).card;
+  const w=low.filter(c=>beats(c,cur));
+  return w.length?w[0]:low[0];
+}
+
+/* ---------- rendering ---------- */
+function render(){
+  $('pool').textContent=G.pool;
+  $('trump').innerHTML=G.trump?`<span style="color:${G.trump==='spade'?'#ddd':SUITS[G.trump].color}">${SUITS[G.trump].sym}</span> ${SUITS[G.trump].name}`:'–';
+  $('stock').textContent=G.stock.length;
+  if(G.trumpCard){
+    const t=SUITS[G.trump];
+    $('trumpcard').innerHTML=cardHTML(G.trumpCard);
+    $('trumpname').innerHTML=`<span style="color:${G.trump==='spade'?'#ddd':t.color};background:#fdf8ec;border-radius:4px;padding:0 4px">${t.sym}</span> ${t.name}`;
+  }
+  $('pool2').textContent=G.pool;
+  const tv=Math.round(G.pool/TRICKS);
+  $('coins').innerHTML=Array.from({length:TRICKS},(_,k)=>{const w=G.coinOwners[k];
+    return `<div class="coin ${w!=null?'taken':''}"><div class="c">${tv}</div><div>${w!=null?P[w].name:'&nbsp;'}</div></div>`;}).join('');
+  $('stockpile').innerHTML=backHTML(G.stock.length,'--cw:44px');
+  $('opps').innerHTML=[5,4,3,2,1].map(i=>{
+    const p=P[i], folded=p.status==='Passo'||p.out;
+    const minis=(!folded&&p.hand.length)?Array(p.hand.length).fill('<span class="mini"></span>').join(''):'';
+    return `<div class="opp ${ui.turn===i?'turn':''} ${folded?'out':''}">
+      <div class="n">${i===G.dealer?'<span class="dealer">C</span> ':''}${p.name}</div>
+      <div class="chips">${p.chips}</div><div class="st">${p.status||'&nbsp;'}</div>
+      <div class="minis">${minis}</div><div class="tr">${'●'.repeat(p.tricks)}</div></div>`;
+  }).join('');
+  $('trick').innerHTML=G.trick.map(t=>`<div class="tc">${cardHTML(t.card)}<span>${P[t.p].name}</span></div>`).join('');
+  const me=P[0];
+  $('myinfo').innerHTML=`<span>${G.dealer===0?'<span class="dealer">C</span> ':''}Fiches <b>${me.chips}</b></span><span>${me.status||''}</span><span>Prese <b>${me.tricks}</b></span>`;
+  $('hand').innerHTML=sortHand(me.hand).map(c=>{
+    let cls='';
+    if(ui.mode==='exchange'&&ui.sel.has(c.id)) cls='sel';
+    if(ui.mode==='play') cls=ui.legal.has(c.id)?'legal':'dim';
+    return cardHTML(c,cls,`data-id="${c.id}"`);
+  }).join('');
+  let a='';
+  if(ui.mode==='decide') a=`<button class="red" data-act="fold">Passo</button><button data-act="knock">Busso</button>`;
+  if(ui.mode==='exchange'){
+    const n=ui.sel.size;
+    a=`<button class="sec" data-act="served">Servito</button><button data-act="swap" ${n?'':'disabled'}>Cambio ${n||''}</button>`;
+  }
+  if(ui.mode==='child') a=`<button class="sec" data-act="no">No grazie</button><button data-act="yes">Bambino</button>`;
+  $('actions').innerHTML=a;
+}
+$('hand').addEventListener('click',e=>{
+  const el=e.target.closest('.card'); if(!el||!el.dataset.id) return;
+  const id=el.dataset.id;
+  if(ui.mode==='exchange'){
+    if(ui.sel.has(id)) ui.sel.delete(id);
+    else if(ui.sel.size<Math.min(2,G.stock.length)) ui.sel.add(id);
+    render();
+  } else if(ui.mode==='play' && ui.legal.has(id)){
+    const r=ui.resolve; ui.mode=''; ui.legal=null; r(id);
+  }
+});
+$('actions').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||!ui.mode||ui.mode==='play') return;
+  const act=b.dataset.act, r=ui.resolve, sel=[...ui.sel];
+  ui.mode=''; ui.sel=new Set();
+  r({a:act,discard:P[0].hand.filter(c=>sel.includes(c.id))});
+});
+$('newgame').onclick=()=>location.reload();
+
+/* ---------- game flow ---------- */
+function humanAsk(mode,msg){
+  return new Promise(res=>{
+    ui.mode=mode; ui.sel=new Set(); ui.resolve=res; ui.turn=0;
+    say(msg); render();
+  });
+}
+function humanPlay(){
+  return new Promise(res=>{
+    const L=legal(P[0].hand,G.trick);
+    ui.legal=new Set(L.map(c=>c.id)); ui.mode='play'; ui.resolve=res; ui.turn=0;
+    say(G.trick.length?'Tocca a te (verde = giocabile)':(L.length===1&&P[0].hand.length>1?'Esci tu: devi giocare la carta di dovere':'Esci tu: scegli una carta'));
+    render();
+  }).then(id=>P[0].hand.find(c=>c.id===id));
+}
+function applyExchange(i,disc){
+  const p=P[i];
+  p.hand=p.hand.filter(c=>!disc.includes(c));
+  const n=Math.min(disc.length,G.stock.length);
+  for(let k=0;k<n;k++) p.hand.push(G.stock.shift());
+  sortHand(p.hand);
+  return n;
+}
+
+async function playHand(){
+  const d=makeDeck();
+  P.forEach(p=>{p.hand=[];if(!p.out)p.status='';p.tricks=0;p.in=false;p.knock=false;p.start=p.chips;});
+  P[G.dealer].chips-=PUNTATA;
+  G.pool=G.carry+PUNTATA; G.carry=0; G.trick=[]; G.coinOwners=[]; G.played=[]; G.log=[]; $('log').innerHTML='';
+  for(let k=0;k<HAND;k++) P.filter(p=>!p.out).forEach(p=>p.hand.push(d.pop()));
+  P.forEach(p=>sortHand(p.hand));
+  G.trumpCard=d.pop(); G.trump=G.trumpCard.suit; G.stock=d;
+  G.phase='decide'; ui.turn=-1;
+  say(`Nuova mano · briscola ${SUITS[G.trump].name} · il cartaio (${P[G.dealer].name}) mette ${PUNTATA}`); render();
+  await sleep(900);
+
+  // 1) who knocks (plays)
+  for(let k=0;k<N;k++){
+    const i=(G.dealer+1+k)%N, p=P[i];
+    if(p.out) continue;
+    ui.turn=i; render();
+    let act;
+    if(p.human) act=await humanAsk('decide','Bussi per giocare o passi?');
+    else { await sleep(600); act={a:botDecide(i)}; }
+    if(act.a==='knock'){ p.in=true; p.knock=true; p.status='Bussa!'; logl(`${p.name} bussa`); }
+    else { p.status='Passo'; logl(`${p.name} passa`); }
+    ui.turn=-1; render();
+  }
+
+  // 2) knockers change 1, 2 or stay served
+  G.phase='exchange';
+  for(let k=0;k<N;k++){
+    const i=(G.dealer+1+k)%N, p=P[i];
+    if(!p.in) continue;
+    ui.turn=i; render();
+    let disc;
+    if(p.human){
+      const a=await humanAsk('exchange','Quante ne cambi? Tocca 1 o 2 carte, oppure resta servito');
+      disc=a.a==='swap'?a.discard:[];
+    } else { await sleep(650); disc=botExchange(i); }
+    const n=applyExchange(i,disc);
+    p.status=n?`Cambia ${n}`:'Servito';
+    logl(`${p.name}: ${n?`cambia ${n}`:'servito'}`);
+    ui.turn=-1; render();
+  }
+
+  // 3) the Child: a non-knocker may take 3 new cards and try their luck
+  G.phase='child';
+  if(P.some(p=>p.in)){
+    for(let k=0;k<N;k++){
+      const i=(G.dealer+1+k)%N, p=P[i];
+      if(p.out||p.in||G.stock.length<HAND) continue;
+      ui.turn=i; render();
+      let yes;
+      if(p.human) yes=(await humanAsk('child','Vuoi fare il bambino? Cambi tutta la mano con 3 carte nuove e giochi')).a==='yes';
+      else { await sleep(500); yes=botChild(i); }
+      if(yes){
+        applyExchange(i,[...p.hand]); p.in=true; p.status='Bambino';
+        logl(`${p.name} fa il bambino!`);
+      }
+      ui.turn=-1; render();
+    }
+  }
+  ui.turn=-1; render(); await sleep(500);
+
+  const inP=P.map((p,i)=>i).filter(i=>P[i].in);
+  G.phase='play';
+  if(inP.length===0){
+    G.carry=G.pool; G.pool=0;
+    return endHand('Hanno passato tutti: il piatto resta per la prossima mano.');
+  }
+  if(inP.length===1){
+    const w=P[inP[0]], got=G.pool; w.chips+=got; G.pool=0;
+    return endHand(`${w.name} è l'unico in gioco e prende il piatto (${got}).`);
+  }
+
+  // tricks
+  let leader=(()=>{for(let k=0;k<N;k++){const i=(G.dealer+1+k)%N;if(P[i].in)return i;}})();
+  for(let t=0;t<TRICKS;t++){
+    G.trick=[]; G.trickNo=t; render();
+    say(`Presa ${t+1}/${TRICKS} · esce ${P[leader].name}`); await sleep(500);
+    for(let k=0;k<N;k++){
+      const i=(leader+k)%N, p=P[i];
+      if(!p.in) continue;
+      ui.turn=i; render();
+      let card;
+      if(p.human) card=await humanPlay();
+      else { await sleep(650); card=botPlay(i); }
+      p.hand=p.hand.filter(c=>c!==card);
+      G.trick.push({p:i,card}); G.played.push(card); ui.turn=-1; render();
+      if(p.human) await sleep(250);
+    }
+    const w=winningEntry(G.trick).p;
+    P[w].tricks++; leader=w; G.coinOwners[t]=w;
+    say(`${P[w].name} vince la presa`); render();
+    await sleep(1500);
+  }
+  G.trick=[]; render();
+
+  // settle
+  const pool=G.pool, tv=Math.round(pool/TRICKS); let next=0;
+  const lines=[];
+  P.forEach(p=>{
+    if(!p.in) return;
+    if(p.tricks>0){ p.chips+=p.tricks*tv; }
+    else { p.chips-=pool; next+=pool; lines.push(`${p.human?'Tu vai':p.name+' va'} in bestia (−${pool})`); }
+  });
+  G.carry=next; G.pool=0;
+  endHand(`Ogni presa vale ${tv}. ${lines.join('. ')}${lines.length?'.':''}${next?` Nel prossimo piatto restano ${next}.`:''}`);
+}
+
+function checkOut(){
+  const outs=[];
+  while(true){
+    const active=P.filter(p=>!p.out);
+    if(active.length<=FINAL) break;
+    const nOut=P.filter(p=>p.out).length;
+    const th=-THRESH[Math.min(nOut,THRESH.length-1)];
+    const cand=active.filter(p=>p.chips<=th).sort((a,b)=>a.chips-b.chips)[0];
+    if(!cand) break;
+    cand.out=true; cand.outAt=nOut+1; cand.status='Eliminato'; outs.push({p:cand,th});
+  }
+  return outs;
+}
+function endHand(text){
+  const outs=checkOut();
+  if(outs.length) text+=' '+outs.map(o=>`${o.p.human?'Tu sei eliminato':o.p.name+' è eliminato'} (soglia −${-o.th}).`).join(' ');
+  G.over=P[0].out||P.filter(p=>!p.out).length<=FINAL;
+  render();
+  return new Promise(res=>{
+    const rows=P.map(p=>{
+      const d=p.chips-p.start;
+      return `<tr><td>${p.name}</td><td>${p.in?p.tricks:(p.status==='Passo'?'passa':'–')}</td>
+        <td class="${d>=0?'pos':'neg'}">${d>0?'+':''}${d}</td><td>${p.chips}</td></tr>`;
+    }).join('');
+    $('sheet').innerHTML=`<h2>Risultato della mano</h2><p style="margin:0 0 10px;font-size:14px">${text}</p>
+      <table><tr><th>Giocatore</th><th>Prese</th><th>Saldo</th><th>Fiches</th></tr>${rows}</table>
+      <button id="next" style="width:100%">${G.over?'Classifica finale':'Prossima mano'}</button>`;
+    $('result').hidden=false;
+    $('next').onclick=()=>{ $('result').hidden=true; res(); };
+  });
+}
+
+function finalScreen(){
+  const active=P.filter(p=>!p.out).sort((a,b)=>b.chips-a.chips);
+  const gone=P.filter(p=>p.out).sort((a,b)=>b.outAt-a.outAt);
+  const rank=[...active,...gone];
+  const head=P[0].out?'Sei stato eliminato: la partita finisce qui.':(rank[0].human?'Hai vinto la partita!':`${rank[0].name} vince la partita.`);
+  const rows=rank.map((p,k)=>`<tr><td>${k+1}. ${p.name}</td><td>${p.out?'eliminato':'in gioco'}</td><td class="${p.chips>=0?'pos':'neg'}">${p.chips}</td></tr>`).join('');
+  $('sheet').innerHTML=`<h2>Classifica finale</h2><p style="margin:0 0 10px;font-size:14px">${head}</p>
+    <table><tr><th>Giocatore</th><th>Stato</th><th>Saldo</th></tr>${rows}</table>
+    <button id="again" style="width:100%">Nuova partita</button>`;
+  $('result').hidden=false;
+  $('again').onclick=()=>location.reload();
+  return new Promise(()=>{});
+}
+(async function main(){
+  await preloadImages();
+  while(true){
+    await playHand();
+    if(G.over){ await finalScreen(); return; }
+    do{ G.dealer=(G.dealer+1)%N; }while(P[G.dealer].out);
+  }
+})();
+</script>
+</body>
+</html>
